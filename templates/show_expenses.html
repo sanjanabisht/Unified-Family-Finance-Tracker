@@ -10,8 +10,8 @@
             color: black; /* New class for black text */
         }
         nav {
-            padding: 30px;
-            background-color: #1565c0;
+            padding: 20px;
+            background-color: #0d0d88;
         }
         nav ul {
             list-style: none;
@@ -58,8 +58,8 @@
             text-align: left;
         }
         .btn {
-            background-color: #ff9800; /* Orange */
-            border-color: #ff9800;
+            background-color: #007bff; /* Blue */
+            border-color: #0056b3;
         }
         input[type="date"] {
             margin: 0 10px;
@@ -109,7 +109,7 @@
             display: flex;
             justify-content: space-between;
             font-size: 14px;
-            color: #333;
+            color: #0056b3;
         }
         .quick-filters a {
             margin-right: 10px;
@@ -136,8 +136,8 @@
             width: 100%;
         }
         .card {
-            border-left: 5px solid #ff9800;
-            border-bottom: 5px solid #ff9800;
+            border-left: 3px solid #007bff;
+            border-bottom: 5px solid #007bff;
             padding: 20px;
             text-align: center;
             border-radius: 8px;
@@ -251,7 +251,7 @@
                     </div>
                     <!-- Clear Filters Button -->
                     <div>
-                        <a href="{{ url_for('show_expenses') }}" class="btn btn-warning btn-sm">Clear Filters</a>
+                        <a href="{{ url_for('show_expenses') }}" class="btn btn-primary btn-sm add-amount-btn">Clear Filters</a>
                     </div>
                 </div>
             </form>
@@ -306,7 +306,7 @@
                     <td>{{ expense.expensetime }}</td>
                     <td>{{ expense.receiptpath }}</td>
                     <td>
-                        <a href="/edit_expenses/{{ expense.ExpenseID }}" class="btn btn-warning">Edit</a>
+                        <a href="/edit_expenses/{{ expense.ExpenseID }}" class="btn btn-primary btn-sm add-amount-btn">Edit</a>
                     </td>
                     <td>
                         <button class="btn btn-primary btn-sm add-amount-btn" 

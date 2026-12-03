@@ -4,75 +4,162 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Budget Management</title>
-  <script src="../static/js/index.js"></script>
-  <link rel="stylesheet" href="../static/css/index.css">
+  <script src="{{ url_for('static', filename='js/index.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    :root {
+      --brand: #0d0d88;
+      --brand-dark: #09095f;
+      --surface: #f4f6fb;
+    }
+    body {
+      background: var(--surface);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, var(--brand), var(--brand-dark));
+      box-shadow: 0 2px 10px rgba(13, 13, 136, .3);
+    }
+    .app-header #heading {
+      color: #fff;
+      margin: 0;
+      padding: 18px 0;
+      font-weight: 600;
+      letter-spacing: .5px;
+    }
+    .alert-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 10px;
+      border-radius: 50%;
+      transition: background .2s, transform .2s;
+    }
+    .alert-btn:hover { background: rgba(255,255,255,.15); transform: scale(1.08); }
+    .alert-btn img { width: 34px; height: auto; display: block; }
+
+    /* Main layout */
+    .hero-wrap {
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0,0,0,.15);
+      height: 100%;
+      min-height: 320px;
+    }
+    #mainimage {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Feature cards */
+    .feature-card {
+      background: #fff;
+      border: 0;
+      border-radius: 16px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 4px 16px rgba(0,0,0,.08);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .feature-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0,0,0,.12); }
+    .feature-icon {
+      width: 64px; height: 64px;
+      line-height: 64px;
+      border-radius: 50%;
+      background: #e8eaff;
+      color: var(--brand);
+      font-size: 26px;
+      margin-bottom: 14px;
+    }
+    .feature-card h3 { font-size: 1.35rem; font-weight: 600; margin-bottom: 8px; }
+    .feature-card p  { color: #5b6270; margin-bottom: 18px; }
+    .feature-card .btn-primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      border-radius: 999px;
+      padding: 8px 26px;
+    }
+    .feature-card .btn-primary:hover { background: var(--brand-dark); border-color: var(--brand-dark); }
+    .feature-card .progress { height: 40px; border-radius: 999px; background: #e4e7f1; }
+    .feature-card .progress-bar { border-radius: 999px; font-weight: 500; white-space: nowrap; }
+
+    /* Alerts panel */
+    #blankmessage { color: #5b6270; }
+
+    footer { margin-top: auto; }
+  </style>
 </head>
 <body>
-    <div class="row" style="background-color: black;">
+  <!-- Header -->
+  <header class="app-header">
+    <div class="row g-0 align-items-center">
       <div class="col-11">
         <h2 id="heading" class="text-center">Budget Management</h2>
       </div>
-      <div class="col-1" style="padding-top: 5px;">
-        <a class="btn" data-bs-toggle="offcanvas"  onclick="displayAlerts()" href="#offcanvasExample" role="button" aria-controls="offcanvasExample">
-          <img src="../static/images/alert.png"/>
+      <div class="col-1 text-center">
+        <a class="btn alert-btn" data-bs-toggle="offcanvas" onclick="displayAlerts()" href="#offcanvasExample" role="button" aria-controls="offcanvasExample">
+          <img src="{{ url_for('static', filename='images/alert.png') }}" alt="Alerts"/>
         </a>
       </div>
     </div>
-    <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasExample" aria-labelledby="offcanvasExampleLabel">
-      <div class="offcanvas-header">
-        <h5 class="offcanvas-title" id="offcanvasExampleLabel">Alerts</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-      </div>
-      <div class="offcanvas-body">
-        <div id="blankmessage">
-          Alerts for exceeding the budget appear here on updation of new expenses
-        </div>
-          <div class="container" id="alert-container">
-        </div>
-      </div>
+  </header>
+
+  <!-- Alerts side panel -->
+  <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasExample" aria-labelledby="offcanvasExampleLabel">
+    <div class="offcanvas-header border-bottom">
+      <h5 class="offcanvas-title" id="offcanvasExampleLabel">Alerts</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
     </div>
-
-
-
-
-
-
-
-    <div class="row">
-      <div class="col-8">
-        <img id="mainimage" src="../static/images/budgethome.jpg" alt="Budget Management">
+    <div class="offcanvas-body">
+      <div id="blankmessage">
+        Alerts for exceeding the budget appear here on updation of new expenses
       </div>
-      <div class="col">
-        <div class="container features mt-5 text-center">
-          <div class="row py-3 my-5">
-            <div class="col">
-                <i class="fas fa-plus-circle feature-icon"></i>
-                <h3>Add Budget</h3>
-                <p>Easily create and customize budgets to fit your financial needs.</p>
-                <a class="btn btn-primary" href="http://127.0.0.1:5000/addBudget">Create Budget</a>
-            </div>
-          </div>
-        <div class="row">
-          <div class="col">
-            <i class="fas fa-chart-pie feature-icon"></i>
-            <h3>View Budgets</h3>
-            <p>Track your active budgets and see spending breakdowns in real-time.</p>
-            <div style="height: 40px;" class="progress" role="progressbar" aria-label="Animated striped example" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
-              <div id="budgetpercentage" class="progress-bar progress-bar-striped  progress-bar-animated text-center" style="width: 0%;">0% of the total budget limit used</div>
-          </div>          
-            <br/>
-            <a class="btn btn-primary" href="http://127.0.0.1:5000/Budget">View Budgets</a>
-        </div>
-        </div>
-        </div>
-    </div>
-    </div>
+      <div class="container" id="alert-container">
+      </div>
     </div>
   </div>
-  <footer class="bg-info" style="margin-top: 40px;">
-    <br/><br/><br/><br/><br/><br/>
+
+  <!-- Main content -->
+  <main class="container-fluid px-4 py-4">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="hero-wrap">
+          <img id="mainimage" src="{{ url_for('static', filename='images/budgethome.jpg') }}" alt="Budget Management">
+        </div>
+      </div>
+
+      <div class="col-lg-4 d-flex flex-column gap-4">
+        <div class="feature-card">
+          <i class="fas fa-plus-circle feature-icon"></i>
+          <h3>Add Budget</h3>
+          <p>Easily create and customize budgets to fit your financial needs.</p>
+          <a class="btn btn-primary" href="/addBudget">Create Budget</a>
+        </div>
+
+        <div class="feature-card">
+          <i class="fas fa-chart-pie feature-icon"></i>
+          <h3>View Budgets</h3>
+          <p>Track your active budgets and see spending breakdowns in real-time.</p>
+          <div class="progress mb-3" role="progressbar" aria-label="Animated striped example" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+            <div id="budgetpercentage" class="progress-bar progress-bar-striped progress-bar-animated text-center" style="width: 0%;">0% of the total budget limit used</div>
+          </div>
+          <a class="btn btn-primary" href="/Budget">View Budgets</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-dark text-white text-center py-3">
+    <p>&copy; 2023 Budget Management. All rights reserved.</p>
   </footer>
 </body>
 </html>

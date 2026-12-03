@@ -4,7 +4,6 @@ from flask import Flask, request, render_template, send_file, url_for, redirect,
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import Column, Integer, String, Date, Time, TIMESTAMP, func, ForeignKey, text, distinct
-import secrets
 import enum
 from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime, timedelta
@@ -20,24 +19,30 @@ from tabulate import tabulate
 import re, cryptography
 from flask_mail import *
 from random import *
-
+import matplotlib
+matplotlib.use("Agg")
+from dotenv import load_dotenv
+load_dotenv()
+from urllib.parse import quote_plus
 
 app = Flask(__name__)
 app.config['UPLOAD_FOLDER'] = 'Recipt_uploads'
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
-app.config["MAIL_SERVER"]='smtp.gmail.com'
-app.config["MAIL_PORT"] = '587'
-app.config["MAIL_USERNAME"] = 'family005778@gmail.com'
-app.config["MAIL_PASSWORD"]= 'xnad komj plqa cysf'
+
+app.secret_key = os.environ["SECRET_KEY"]
+
+app.config["MAIL_SERVER"] = 'smtp.gmail.com'
+app.config["MAIL_PORT"] = 587
 app.config["MAIL_USE_TLS"] = True
 app.config["MAIL_USE_SSL"] = False
+app.config["MAIL_USERNAME"] = os.environ["MAIL_USERNAME"]
+app.config["MAIL_PASSWORD"] = os.environ["MAIL_PASSWORD"]
 
 # SQLAlchemy Setup
-app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:1234@localhost/db04022025'
+DATABASE_URI = f"mysql+pymysql://root:{quote_plus(os.environ['DB_PASSWORD'])}@localhost/unified_family1"
+app.config['SQLALCHEMY_DATABASE_URI'] = DATABASE_URI
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-app.secret_key = secrets.token_hex(16)
-DATABASE_URI = 'mysql+pymysql://root:1234@localhost/db04022025'
 engine = create_engine(DATABASE_URI)
 metadata = MetaData()
 
@@ -207,8 +212,11 @@ def user_login(email, password):
 
 
 
+# @app.route('/dashboard')
+# def dashboard():
+#     return render_template('dashboard.html')
+
 @app.route('/')
-@app.route('/home.html')
 def home():
     return render_template('home.html')
 
@@ -221,25 +229,54 @@ def HowItWorks():
     return render_template('HowItWorks.html')
     
 
+# @app.route('/signup', methods=['GET', 'POST'])
+# def signup():
+#     if request.method == 'POST':
+#         try:
+#             name = request.json.get('name')
+#             email = request.json.get('email')
+#             password = request.json.get('password')
+#             phone_number = request.json.get('phone')
+#             role = request.json.get('role', 'users')
+#             if name and email and password:
+#                 if add_user_with_verification(name, email, password, phone_number, role):
+#                     return {"success": True, "message": "Signup successful!"}, 200
+#                 else:
+#                     return {"success": False, "message": "Database error."}, 400
+#             else:
+#                 return {"success": False, "message": "All fields are required."}, 400
+#         except Exception as e:
+#             return {"success": False, "message": "An error occurred."}, 500
+#     return render_template('signup.html')
+
+
 @app.route('/signup', methods=['GET', 'POST'])
 def signup():
-    if request.method == 'POST':
-        try:
-            name = request.json.get('name')
-            email = request.json.get('email')
-            password = request.json.get('password')
-            phone_number = request.json.get('phone')
-            role = request.json.get('role', 'users')
-            if name and email and password:
-                if add_user_with_verification(name, email, password, phone_number, role):
-                    return {"success": True, "message": "Signup successful!"}, 200
-                else:
-                    return {"success": False, "message": "Database error."}, 400
-            else:
-                return {"success": False, "message": "All fields are required."}, 400
-        except Exception as e:
-            return {"success": False, "message": "An error occurred."}, 500
-    return render_template('signup.html')
+
+    if request.method == "GET":
+        return render_template("signup.html")
+
+    # POST request
+    data = request.get_json()
+
+    name = data.get("name")
+    email = data.get("email")
+    password = data.get("password")
+    phone = data.get("phone")
+    role = data.get("role", "users")
+
+    session["signup_data"] = {
+        "name": name,
+        "email": email,
+        "password": password,
+        "phone": phone,
+        "role": role
+    }
+
+    return jsonify({
+        "success": True,
+        "message": "Proceed to OTP verification"
+    })
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
@@ -274,25 +311,85 @@ def verification():
 mail = Mail(app)
 otp = randint(000000,999999)
 
-@app.route("/")
-def index():
-    return render_template("verification.html")
 
-@app.route('/verify',methods = ["POST"])
-def verify():
-    email = request.form["email"]
 
-    msg = Message('OTP',sender = 'family005778@gmail.com', recipients = [email])
-    msg.body = str(otp)
+@app.route("/send_otp", methods=["POST"])
+def send_otp():
+
+    data = request.get_json()
+
+    email = data.get("email")
+
+    otp = str(randint(100000,999999))
+
+    session["otp"] = otp
+
+    msg = Message(
+        "OTP Verification",
+        sender="sanjanabisht208@gmail.com",
+        recipients=[email]
+    )
+
+    msg.body = f"Your OTP is {otp}"
+
     mail.send(msg)
-    return render_template('verify.html')
 
-@app.route('/validate',methods = ["POST"])
-def validate():
-    user_otp = request.form['otp']
-    if otp == int(user_otp):
-        return "<h3>Email verified successfully</h3>"
-    return "<h3>failure</h3>"
+    return jsonify({"status":"success"})
+
+# @app.route('/send_otp', methods=['POST'])
+# def send_otp():
+#     data = request.get_json()
+#     email = data.get("email")
+
+#     msg = Message(
+#         "OTP",
+#         sender="sanjanabisht208@gmail.com",
+#         recipients=[email]
+#     )
+
+#     msg.body = f"Your OTP is: {otp}"
+
+#     mail.send(msg)
+
+#     print("Mail sent!")
+
+#     return jsonify({"status": "success"})
+
+
+@app.route("/verify_otp", methods=["POST"])
+def verify_otp():
+
+    data = request.get_json()
+
+    user_otp = data.get("otp")
+
+    if user_otp == session.get("otp"):
+
+        signup = session.get("signup_data")
+
+        add_user_with_verification(
+            signup["name"],
+            signup["email"],
+            signup["password"],
+            signup["phone"],
+            signup["role"]
+        )
+
+        session.pop("otp",None)
+        session.pop("signup_data",None)
+
+        return jsonify({"status":"success"})
+
+    return jsonify({"status":"failure"})
+
+
+
+# @app.route('/validate',methods = ["POST"])
+# def validate():
+#     user_otp = request.form['otp']
+#     if otp == int(user_otp):
+#         return "<h3>Email verified successfully</h3>"
+#     return "<h3>failure</h3>"
 
 
 @app.route('/add_expenses', methods=['GET'])
@@ -340,7 +437,7 @@ def show_expenses():
     family_head_id = session.get('family_head_id')  # Get family_head_id from the session
     print("User  ID:", user_id)
     print("Family Head ID:", family_head_id)
-    
+
     selected_month = request.args.get('month')
     selected_category = request.args.get('category')
     time_period = request.args.get('time_period')  # Parameter for quick filters
@@ -370,6 +467,14 @@ def show_expenses():
         if end_date:
             end_date = datetime.strptime(end_date, '%Y-%m-%d')
 
+    # Which expenses this user may see: whole family for the head, own for everyone else.
+    # Every query below that touches expenses is joined to users, so this is safe to reuse.
+    if user_id == family_head_id:
+        scope = users.c.family_head_id == family_head_id
+    else:
+        scope = expenses.c.UserID == user_id
+    expenses_users = expenses.join(users, expenses.c.UserID == users.c.user_id)
+
     with engine.connect() as conn:
         # Fetch all categories
         user_categories = conn.execute(
@@ -382,16 +487,18 @@ def show_expenses():
             .where(categories.c.user_id == 0)
         ).fetchall()
 
-        # Fetch distinct months for dropdown using MySQL DATE_FORMAT
+        # Distinct months for dropdown (only months in this user's scope)
         months_query = conn.execute(
             select(func.distinct(func.date_format(expenses.c.expensedate, '%Y-%m')))
+            .select_from(expenses_users)
+            .where(scope)
         ).fetchall()
-        months = [month[0] for month in months_query]  # Extracting the month strings
+        months = [month[0] for month in months_query]
 
-        # Base query to fetch all expenses, including user names
+        # Base query to fetch expenses, including user names
         query = select(
             expenses.c.ExpenseID,
-            users.c.name,  # Fetch the user's name
+            users.c.name,
             expenses.c.UserID,
             expenses.c.categoryid,
             expenses.c.amount,
@@ -402,22 +509,14 @@ def show_expenses():
             categories.c.category_name
         ).select_from(
             expenses.join(categories, expenses.c.categoryid == categories.c.category_id)
-            .join(users, expenses.c.UserID == users.c.user_id)  # Join with users table
-        )
-
-        # Check if the user is the family head
-        if user_id == family_head_id:
-            # If user is family head, fetch all expenses for family members
-            query = query.where(users.c.family_head_id == family_head_id)
-        else:
-            # If not, fetch only the user's expenses
-            query = query.where(expenses.c.UserID == user_id)
+            .join(users, expenses.c.UserID == users.c.user_id)
+        ).where(scope)
 
         # Apply filters to the query
         if selected_month:
             query = query.where(expenses.c.expensedate.like(f"{selected_month}-%"))
         if selected_category:
-            query = query.where(categories.c.category_id == selected_category)  # Filter by category_id
+            query = query.where(categories.c.category_id == selected_category)
         if start_date and end_date:
             query = query.where(expenses.c.expensedate.between(start_date.strftime('%Y-%m-%d'), end_date.strftime('%Y-%m-%d')))
         elif start_date:
@@ -425,77 +524,49 @@ def show_expenses():
         elif end_date:
             query = query.where(expenses.c.expensedate <= end_date.strftime('%Y-%m-%d'))
 
-        # Execute the query to fetch expenses
         result = conn.execute(query).fetchall()
         print("Fetched Expenses:", result)
 
-        # Fetch min and max amount
+        # FIX 1: min/max amount - users is now joined (no cartesian product)
         min_max_query = conn.execute(
             select(
                 func.min(expenses.c.amount).label('min_amount'),
                 func.max(expenses.c.amount).label('max_amount')
-            ).where(
-                (users.c.family_head_id == family_head_id) if user_id == family_head_id else (expenses.c.UserID == user_id)
             )
+            .select_from(expenses_users)
+            .where(scope)
         ).fetchone()
 
-        # Set default values if query does not return results
         min_amount = min_max_query.min_amount if min_max_query and min_max_query.min_amount is not None else 0
-        max_amount = min_max_query.max_amount if min_max_query and min_max_query.max_amount is not None else 10000  # Use a reasonable default
+        max_amount = min_max_query.max_amount if min_max_query and min_max_query.max_amount is not None else 10000
 
-        # Quick Stats Calculation
-        if user_id == family_head_id:
-            # If the user is the family head, calculate for all family members
-            total_spent = conn.execute(
-                select(func.sum(expenses.c.amount))
-                .join(users, expenses.c.UserID == users.c.user_id)
-                .where(users.c.family_head_id == family_head_id)
-            ).scalar() or 0
+        # Quick stats: one query instead of three, same scope
+        stats = conn.execute(
+            select(
+                func.coalesce(func.sum(expenses.c.amount), 0),
+                func.count(expenses.c.ExpenseID),
+                func.coalesce(func.avg(expenses.c.amount), 0)
+            )
+            .select_from(expenses_users)
+            .where(scope)
+        ).fetchone()
+        total_spent, num_expenses, avg_expense = stats
 
-            num_expenses = conn.execute(
-                select(func.count(expenses.c.ExpenseID))
-                .join(users, expenses.c.UserID == users.c.user_id)
-                .where(users.c.family_head_id == family_head_id)
-            ).scalar() or 0
-
-            avg_expense = conn.execute(
-                select(func.avg(expenses.c.amount))
-                .join(users, expenses.c.UserID == users.c.user_id)
-                .where(users.c.family_head_id == family_head_id)
-            ).scalar() or 0
-        else:
-            # If the user is not the family head, calculate only for the current user
-            total_spent = conn.execute(
-                select(func.sum(expenses.c.amount))
-                .where(expenses.c.UserID == user_id)
-            ).scalar() or 0
-
-            num_expenses = conn.execute(
-                select(func.count(expenses.c.ExpenseID))
-                .where(expenses.c.UserID == user_id)
-            ).scalar() or 0
-
-            avg_expense = conn.execute(
-                select(func.avg(expenses.c.amount))
-                .where(expenses.c.UserID == user_id)
-            ).scalar() or 0
-
-        # Debugging output for quick stats
         print("Total Spent:", total_spent)
         print("Number of Expenses:", num_expenses)
         print("Average Expense:", avg_expense)
 
-        # Highest Spent Category with Name
+        # FIX 2: highest spent category - users joined, same scope as everything else
         highest_spent_category = conn.execute(
             select(
                 categories.c.category_name,
                 func.sum(expenses.c.amount).label('total_amount')
             )
-            .join(categories, categories.c.category_id == expenses.c.categoryid)
-            .where(
-                (expenses.c.UserID == user_id) | 
-                (users.c.family_head_id == family_head_id)
+            .select_from(
+                expenses.join(categories, categories.c.category_id == expenses.c.categoryid)
+                .join(users, users.c.user_id == expenses.c.UserID)
             )
+            .where(scope)
             .group_by(categories.c.category_name)
             .order_by(func.sum(expenses.c.amount).desc())
             .limit(1)
@@ -504,7 +575,6 @@ def show_expenses():
         highest_spent_category_name = highest_spent_category[0] if highest_spent_category else 'None'
         highest_spent_category_total = highest_spent_category[1] if highest_spent_category else 0.0
 
-    # Pass the stats to the template along with the expenses
     return render_template(
         'show_expenses.html',
         expenses=result,
@@ -515,10 +585,9 @@ def show_expenses():
         predefined_categories=predefined_categories,
         min_amount=min_amount,
         max_amount=max_amount,
-        selected_time_period=time_period,  # Pass selected time period
-        start_date=start_date.strftime('%Y-%m-%d') if start_date else '',  # Preserve custom start date
-        end_date=end_date.strftime('%Y-%m-%d') if end_date else '',  # Preserve custom end date
-        # Quick Stats
+        selected_time_period=time_period,
+        start_date=start_date.strftime('%Y-%m-%d') if start_date else '',
+        end_date=end_date.strftime('%Y-%m-%d') if end_date else '',
         total_spent=total_spent,
         num_expenses=num_expenses,
         avg_expense=avg_expense,
@@ -2438,8 +2507,8 @@ def send_report_email_route():
     html_table = tabulate(df, headers='keys', tablefmt='pretty', showindex=False)
 
 # Email credentials
-    sender_email = "hemanth4203@gmail.com"  # Replace with your email
-    sender_password = "yqye zeyn odec xrsk"        # Replace with your email password
+    sender_email = "sanjanabisht208@gmail.com"  # Replace with your email
+    sender_password = "haar apzp qoqj ozxn"        # Replace with your email password
     smtp_server = "smtp.gmail.com"         # Replace with your email provider's SMTP server
     smtp_port = 587                          # Typically 587 for TLS
 

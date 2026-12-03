@@ -1,161 +1,176 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>OTP Verification with Resend Option</title>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 20px;
-            background-color: #f4f4f9;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-        }
-        .form-container {
-            background-color: #fff;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            width: 300px;
-            text-align: center;
-        }
-        input {
-            width: 100%;
-            padding: 10px;
-            margin: 10px 0;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            box-sizing: border-box;
-        }
-        button {
-            padding: 10px 15px;
-            background-color:#0d0d88;
-            border: none;
-            color: white;
-            font-size: 16px;
-            border-radius: 5px;
-            cursor: pointer;
-            width: 100%;
-        }
-        button:hover {
-            background-color:#0d0d88;
-        }
-        .timer {
-            margin-top: 10px;
-            font-size: 14px;
-            color: #888;
-        }
-        .resend {
-            margin-top: 10px;
-            font-size: 14px;
-            color: #007bff;
-            cursor: pointer;
-            text-decoration: underline;
-        }
-        .resend:hover {
-            color: #0056b3;
-        }
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 20px;
+        background-color: #f4f4f9;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+      }
+      .form-container {
+        background-color: #fff;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        width: 300px;
+        text-align: center;
+      }
+      input {
+        width: 100%;
+        padding: 10px;
+        margin: 10px 0;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        box-sizing: border-box;
+      }
+      button {
+        padding: 10px 15px;
+        background-color: #0d0d88;
+        border: none;
+        color: white;
+        font-size: 16px;
+        border-radius: 5px;
+        cursor: pointer;
+        width: 100%;
+      }
+      button:hover {
+        background-color: #0d0d88;
+      }
+      .timer {
+        margin-top: 10px;
+        font-size: 14px;
+        color: #888;
+      }
+      .resend {
+        margin-top: 10px;
+        font-size: 14px;
+        color: #007bff;
+        cursor: pointer;
+        text-decoration: underline;
+      }
+      .resend:hover {
+        color: #0056b3;
+      }
     </style>
-</head>
-<body>
+  </head>
+  <body>
     <div class="form-container">
-        <h2>OTP Verification</h2>
-        <input type="email" id="email" placeholder="Enter Email" required>
-        <button id="send-otp-btn" onclick="sendOtp()">Send OTP</button>
-        <input type="text" id="otp" placeholder="Enter OTP" required disabled>
-        <button id="verify-btn" onclick="verifyOtp()" disabled>Verify OTP</button>
-        <div class="timer" id="timer">Time left: 02:00</div>
-        <div class="resend" id="resend-otp" onclick="resendOtp()">Resend OTP</div>
+      <h2>OTP Verification</h2>
+      <input type="email" id="email" placeholder="Enter Email" required />
+      <button id="send-otp-btn" onclick="sendOtp()">Send OTP</button>
+      <input type="text" id="otp" placeholder="Enter OTP" required disabled />
+      <button id="verify-btn" onclick="verifyOtp()" disabled>Verify OTP</button>
+      <div class="timer" id="timer">Time left: 02:00</div>
+      <div class="resend" id="resend-otp" onclick="resendOtp()">Resend OTP</div>
     </div>
 
     <script>
-        let timerInterval;
-        let timeLeft = 120; // 2 minutes in seconds
-        let generatedOtp = ""; // Store OTP received from the backend
+      let timerInterval;
+      let timeLeft = 120; // 2 minutes in seconds
 
-        // Send OTP
-        async function sendOtp() {
-            const email = document.getElementById('email').value;
+      // Send OTP
+      async function sendOtp() {
+        const email = document.getElementById("email").value;
 
-            if (!email) {
-                alert("Please enter an email address.");
-                return;
-            }
-
-            try {
-                const response = await fetch('/send_otp', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({ email }),
-                });
-
-                const result = await response.json();
-                if (result.status === "success") {
-                    generatedOtp = result.otp; // Store OTP from backend
-                    alert("OTP sent to your email!");
-
-                    // Enable OTP input and Verify button
-                    document.getElementById("otp").disabled = false;
-                    document.getElementById("verify-btn").disabled = false;
-
-                    // Start timer
-                    startTimer();
-                } else {
-                    alert("Failed to send OTP. Please try again.");
-                }
-            } catch (error) {
-                console.error("Error:", error);
-                alert("An error occurred while sending OTP.");
-            }
+        if (!email) {
+          alert("Please enter an email address.");
+          return;
         }
 
-        // Resend OTP
-        function resendOtp() {
-            clearInterval(timerInterval); // Reset the timer
-            timeLeft = 120; // Reset time
-            sendOtp(); // Call the sendOtp function again
+        try {
+          const response = await fetch("/send_otp", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ email }),
+          });
+
+          const result = await response.json();
+
+          if (result.status === "success") {
+            alert("OTP sent to your email!");
+
+            document.getElementById("otp").disabled = false;
+            document.getElementById("verify-btn").disabled = false;
+
+            startTimer();
+          } else {
+            alert("Failed to send OTP. Please try again.");
+          }
+        } catch (error) {
+          console.error("Error:", error);
+          alert("An error occurred while sending OTP.");
+        }
+      }
+
+      // Resend OTP
+      function resendOtp() {
+        clearInterval(timerInterval); // Reset the timer
+        timeLeft = 120; // Reset time
+        sendOtp(); // Call the sendOtp function again
+      }
+
+      // Timer countdown
+      function startTimer() {
+        clearInterval(timerInterval); // Clear any existing timer
+
+        timerInterval = setInterval(() => {
+          const minutes = Math.floor(timeLeft / 60);
+          const seconds = timeLeft % 60;
+
+          document.getElementById("timer").textContent =
+            `Time left: ${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
+
+          if (timeLeft > 0) {
+            timeLeft--;
+          } else {
+            clearInterval(timerInterval);
+            document.getElementById("timer").textContent =
+              "Time expired. Please resend OTP.";
+            document.getElementById("verify-btn").disabled = true;
+          }
+        }, 1000);
+      }
+
+      // Verify OTP
+      async function verifyOtp() {
+        const otp = document.getElementById("otp").value;
+
+        if (!otp) {
+          alert("Please enter OTP");
+          return;
         }
 
-        // Timer countdown
-        function startTimer() {
-            clearInterval(timerInterval); // Clear any existing timer
+        const response = await fetch("/verify_otp", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            otp: otp,
+          }),
+        });
 
-            timerInterval = setInterval(() => {
-                const minutes = Math.floor(timeLeft / 60);
-                const seconds = timeLeft % 60;
+        const result = await response.json();
 
-                document.getElementById("timer").textContent =
-                    `Time left: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        if (result.status === "success") {
+          clearInterval(timerInterval);
+          alert("OTP Verified!");
 
-                if (timeLeft > 0) {
-                    timeLeft--;
-                } else {
-                    clearInterval(timerInterval);
-                    document.getElementById("timer").textContent = "Time expired. Please resend OTP.";
-                    document.getElementById("verify-btn").disabled = true;
-                }
-            }, 1000);
+          window.location.href = "/navigationbar"; // Redirect to the desired page after successful verification
+        } else {
+          alert("Invalid OTP");
         }
-
-        // Verify OTP
-        function verifyOtp() {
-            const otp = document.getElementById('otp').value;
-
-            if (otp === generatedOtp) { // Compare with stored OTP
-                clearInterval(timerInterval);
-                alert("OTP Verified!");
-            } else if (otp === "") {
-                alert("Please enter the OTP.");
-            } else {
-                alert("Invalid OTP. Please try again.");
-            }
-        }
+      }
     </script>
-</body>
+  </body>
 </html>

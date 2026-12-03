@@ -15,8 +15,8 @@
         
         h1 {
             font-size: 50px;
-            margin-bottom: 0 auto;
-            color: #3F5B8D;
+            margin:auto;
+            color: #365c9c;
             
         }
         .nav {
@@ -25,15 +25,17 @@
             height: 80px;
         }
         .nav-item {
-            margin: 0 10px;
-            font-size: 20px;
+            margin: 0 25px;
+            font-size: 18px;
         }
         .nav-link {
             color: white; /* Soft Blue for links */
             font-weight: bold;
         }
         .nav-link:hover {
-            color: #0d0d88; /* Rosewood for hover effect */
+            color: rgb(255, 255, 255); /* Rosewood for hover effect */
+            font-size: 20px;
+            font-weight: bold;
         }
         .nav-link.active {
             background-color: #6B597F; /* Mauve for active links */
@@ -52,12 +54,12 @@
     </style>
 </head>
 <body>
-    <ul class="nav justify-content-end">
+    <ul class="nav justify-content-start">
     <li class="nav-item">
-        <img src="/homeimage.webp" alt="HOME">
+        <img src="/static/home.jpg"  alt="HOME">
     </li>
     <li class="nav-item">
-        <a class="nav-link" href="{{url_for('navigationbar')}}">HOME</a>
+        <a class="nav-link" href="{{url_for('home')}}">HOME</a>
     </li>
     <li class="nav-item">
         <a class="nav-link" aria-current="page" href="{{url_for('show_expenses')}}">Expense Management</a>
@@ -77,9 +79,9 @@
     </li>
 </ul>
    <div style="background-color: #0d0d88;"></div>
-    <div style="margin: 0 auto 0 auto;
-    margin-top: 300px;
-    margin-left:400px;">
+    <div style="
+    margin-top: 350px;
+    margin-left:390px">
       <h1>Welcome to the Unified Family Finance Tracker</h1>
     </div>
     <div style="background-color: #0d0d88;"></div>
